@@ -1,6 +1,7 @@
 import {
   audioSchema,
   contentSchema,
+  displayImageSchema,
   metadataSchema,
   paywallSchema,
   protocolUri,
@@ -8,6 +9,19 @@ import {
 } from "../schemas/paywallProtocol.js";
 import { web5, userDid, flattenRecord, queryRecords } from "./dwnService.js";
 import { getProfileFromWebNode } from "./profileService.js";
+
+const read = await web5.dwn.records.query({
+  from: "did:ion:EiB_KBNXw2lmlJQx-sdMuQuVtdiw8-_N2NMwsKiSp79zpA:eyJkZWx0YSI6eyJwYXRjaGVzIjpbeyJhY3Rpb24iOiJyZXBsYWNlIiwiZG9jdW1lbnQiOnsicHVibGljS2V5cyI6W3siaWQiOiJhdXRoeiIsInB1YmxpY0tleUp3ayI6eyJjcnYiOiJzZWNwMjU2azEiLCJrdHkiOiJFQyIsIngiOiJVbk15SE1rRlRNRWlNdFphWE1MYVZqeG1pUHk1NmszdDJaWGZXaXp5a2ZBIiwieSI6IjRzTGVzODNUWWk1VzJhSTNVMS1qazMyeldWbFBzU0dmTnN1UEMxaFNCTWsifSwicHVycG9zZXMiOlsiYXV0aGVudGljYXRpb24iXSwidHlwZSI6Ikpzb25XZWJLZXkyMDIwIn0seyJpZCI6ImVuYyIsInB1YmxpY0tleUp3ayI6eyJjcnYiOiJzZWNwMjU2azEiLCJrdHkiOiJFQyIsIngiOiJmd0dsR1A2ZTNnM181SHpPSWlGNGtWOTBNREktUk10aTJxZ05GSnNFOFI4IiwieSI6InZETTVHQXBZRkM5NmxJdVhQVk1XQW1vQnA2TlJ2eXZRX1poZXpVU0pLMjgifSwicHVycG9zZXMiOlsia2V5QWdyZWVtZW50Il0sInR5cGUiOiJKc29uV2ViS2V5MjAyMCJ9XSwic2VydmljZXMiOlt7ImlkIjoiZHduIiwic2VydmljZUVuZHBvaW50Ijp7Im1lc3NhZ2VBdXRob3JpemF0aW9uS2V5cyI6WyIjYXV0aHoiXSwibm9kZXMiOlsiaHR0cHM6Ly9kd24udGJkZGV2Lm9yZy9kd24zIiwiaHR0cHM6Ly9kd24udGJkZGV2Lm9yZy9kd24yIl0sInJlY29yZEVuY3J5cHRpb25LZXlzIjpbIiNlbmMiXX0sInR5cGUiOiJEZWNlbnRyYWxpemVkV2ViTm9kZSJ9XX19XSwidXBkYXRlQ29tbWl0bWVudCI6IkVpQVdtc3ZqNlZNLWNPMWtaY01VYWN2cng3OFJhamNnOFFMY1VOeC1nVGFxZGcifSwic3VmZml4RGF0YSI6eyJkZWx0YUhhc2giOiJFaUN5WVRkS2s4NjV6bFhLQnVxUXBwMy1jZWtFbF90ak1SbEo0Z29FU0xvTjBBIiwicmVjb3ZlcnlDb21taXRtZW50IjoiRWlELU5jaFM3YjVCMTk2UXFwV3FpclVzdmplLWJ3b0hjNVRaV2hjcE12MDBEUSJ9fQ",
+  message: {
+    filter: {
+      protocol: protocolUri,
+      schema: displayImageSchema,
+      //recordId: "bafyreibs2zeepeqf2klcjzn4y2liyxin6hpcutzntku3zg6ppsfrklnh24",
+    },
+  },
+});
+
+console.log("HEY LOOK AT THIS : ", read);
 
 export async function publishContentToWebNode({
   title,
@@ -145,6 +159,9 @@ export async function publishContentToWebNode({
     if (audioStatus.code !== 202) {
       console.log("Error creating audio record, audioStatus: ", audioStatus);
       return false;
+    } else {
+      const { status: audioSendStatus } = await audioRecord.send(userDid);
+      console.log("audio send status: ", audioSendStatus);
     }
   }
 
@@ -249,6 +266,8 @@ async function getAudioRecord({ contentId, authorDid }) {
     from: authorDid,
   });
 
+  console.log("audio records: ", records);
+
   const record = records?.at(0);
   if (!record) {
     console.log("No audio record found for contentId: ", contentId);
@@ -287,7 +306,7 @@ export async function getContentFromWebNodeIfPaid({ contentId, authorDid }) {
 
   return {
     ...(await flattenRecord(contentRecord)),
-    audio: await flattenRecord(audioRecord),
+    audio: await audioRecord.data?.blob(),
   };
 }
 

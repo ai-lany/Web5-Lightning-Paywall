@@ -12,14 +12,12 @@ const ProfileTile = ({ profile, metadataList }) => {
 
     if(!profile){return null}
 
-    console.log('profile', profile);
 
     const userDid = profile.did;
     const displayName = profile?.username;
     const userDisplayName = displayName || userDid?.substring(0, 20) + "...";
     const postCount = metadataList?.length;
 
-    console.log(profile)
 
 
     return (

@@ -29,14 +29,12 @@ export async function setProfileInWebNode({
   });
   console.log("profile response: ", response);
   if (!response || !displayImage) return response;
-  const profileRecord = response.record;
 
   const displayImageResponse = await upsertRecord({
     getExistingRecord: getDisplayImageRecord,
     data: displayImage,
-    parentId: profileRecord?.id,
     schema: displayImageSchema,
-    protocolPath: "profile/displayImage",
+    protocolPath: "displayImage",
     dataFormat: "image/png",
     published: true,
   });
@@ -58,6 +56,7 @@ export async function getProfileFromWebNode(did) {
 
     try {
       displayImage = await displayImageRecord?.data?.blob();
+      console.log("Loaded display image: ", displayImage);
     } catch (e) {
       console.log("error getting display image: ", e);
     }
