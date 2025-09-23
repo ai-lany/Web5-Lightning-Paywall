@@ -3,5 +3,8 @@
 
 ## Example Usage
 
-https://github.com/user-attachments/assets/b6f055aa-acef-4152-aee1-6253828541a2
+### Sending a payment through the Lightning Network
+
+https://github.com/user-attachments/assets/b8e1d6e1-6cc2-434b-a81d-bde39d92c0eb
+
 
